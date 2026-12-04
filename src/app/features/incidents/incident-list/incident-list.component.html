@@ -1,0 +1,135 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'menu.incidents' | translate }}</h1>
+    <p class="page-subtitle">{{ 'incidents.subtitle' | translate }}</p>
+  </div>
+  <a mat-flat-button routerLink="/incidents/new">
+    <mat-icon>add</mat-icon>
+    {{ 'incidents.new' | translate }}
+  </a>
+</div>
+
+@if (!loading() && incidents().length > 0) {
+  <div class="filters">
+    <app-segmented-filter [options]="options()" [(selected)]="filter" />
+  </div>
+}
+
+<mat-card appearance="outlined">
+  @if (loading()) {
+    <app-loading-spinner [message]="'common.loading' | translate" />
+  } @else if (incidents().length === 0) {
+    <app-empty-state
+      icon="report_problem"
+      [message]="'incidents.empty' | translate"
+      [actionLabel]="'incidents.new' | translate"
+      (action)="goToNew()"
+    />
+  } @else if (visible().length === 0) {
+    <app-empty-state
+      [icon]="filter() === 'resolved' ? 'history' : 'task_alt'"
+      [message]="(filter() === 'resolved' ? 'incidents.noneResolved' : 'incidents.noneActive') | translate"
+    />
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="visible()">
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef>{{ 'incidents.vehicle' | translate }}</th>
+          <td mat-cell *matCellDef="let incident">
+            <a class="plate-link" [routerLink]="['/vehicles', incident.vehicleId]">
+              <span class="plate">{{ plateOf(incident.vehicleId) }}</span>
+            </a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>{{ 'incidents.description' | translate }}</th>
+          <td mat-cell *matCellDef="let incident" class="description">{{ incident.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="severity">
+          <th mat-header-cell *matHeaderCellDef>{{ 'incidents.severity' | translate }}</th>
+          <td mat-cell *matCellDef="let incident"><app-status-chip [status]="incident.severity" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>{{ 'incidents.date' | translate }}</th>
+          <td mat-cell *matCellDef="let incident" class="date">
+            {{ incident.date | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'incidents.status' | translate }}</th>
+          <td mat-cell *matCellDef="let incident">
+            @switch (incident.status) {
+              @case (IncidentStatus.RESOLVED) {
+                <span class="follow resolved">
+                  <mat-icon>check_circle</mat-icon>{{ 'links.followResolved' | translate }}
+                </span>
+              }
+              @case (IncidentStatus.IN_MAINTENANCE) {
+                <span class="follow progress">
+                  <mat-icon>build</mat-icon>{{ 'links.followInMaintenance' | translate }}
+                </span>
+                @if (orderOf(incident); as order) {
+                  <small class="order-line">
+                    {{ 'incidents.order' | translate: { id: order.id, status: ('status.' + order.status | translate) } }}
+                  </small>
+                }
+              }
+              @default {
+                <span class="follow open">
+                  <mat-icon>warning_amber</mat-icon>{{ 'links.followOpen' | translate }}
+                </span>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions">{{ 'common.actions' | translate }}</th>
+          <td mat-cell *matCellDef="let incident" class="actions">
+            <a
+              mat-icon-button
+              [routerLink]="['/vehicles', incident.vehicleId]"
+              [matTooltip]="'links.viewVehicle' | translate"
+              [attr.aria-label]="'links.viewVehicle' | translate"
+            >
+              <mat-icon>directions_car</mat-icon>
+            </a>
+            @if (canManage() && incident.status === IncidentStatus.OPEN) {
+              <a
+                mat-flat-button
+                class="give"
+                routerLink="/maintenance/new"
+                [queryParams]="maintenanceParams().get(incident.id)"
+              >
+                <mat-icon>build</mat-icon>
+                {{ 'links.giveMaintenance' | translate }}
+              </a>
+            }
+            @if (canManage() && incident.status !== IncidentStatus.RESOLVED) {
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="resolve(incident)"
+                [disabled]="resolvingId() !== null"
+              >
+                <mat-icon>check_circle</mat-icon>
+                {{ 'incidents.markResolved' | translate }}
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          [class.resolved-row]="row.status === IncidentStatus.RESOLVED"
+        ></tr>
+      </table>
+    </div>
+  }
+</mat-card>
