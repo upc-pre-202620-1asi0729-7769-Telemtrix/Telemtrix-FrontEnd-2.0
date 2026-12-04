@@ -1,0 +1,224 @@
+.login {
+  display: grid;
+  grid-template-columns: minmax(340px, 5fr) 6fr;
+  min-height: 100vh;
+}
+
+/* ---------- Left: the road ---------- */
+.road {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 56px 48px 56px 56px;
+  background: var(--motus-asphalt);
+  color: #e7ecf1;
+  overflow: hidden;
+}
+
+.road-content {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+}
+
+.road-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--motus-signal);
+  color: var(--motus-ink);
+}
+
+.brand-name {
+  font-family: var(--motus-font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.tagline {
+  margin: 0 0 28px;
+  font-family: var(--motus-font-display);
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #b9c4cf;
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.points mat-icon {
+  color: var(--motus-signal);
+}
+
+/* The lane line: the only animated element on the page. */
+.lane {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  bottom: 0;
+  width: 6px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--motus-signal) 0,
+    var(--motus-signal) 36px,
+    transparent 36px,
+    transparent 72px
+  );
+  background-size: 6px 72px;
+  opacity: 0.85;
+  animation: drive 2.4s linear infinite;
+}
+
+@keyframes drive {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 72px;
+  }
+}
+
+/* ---------- Right: the form ---------- */
+.panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--motus-paper);
+}
+
+.lang {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--motus-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.lang-btn {
+  min-width: 38px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--motus-muted);
+  font: 600 0.8rem var(--motus-font);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--motus-road);
+  color: #fff;
+}
+
+.form-wrap {
+  width: 100%;
+  max-width: 380px;
+}
+
+.form-title {
+  margin: 0;
+  font-family: var(--motus-font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.form-subtitle {
+  margin: 4px 0 28px;
+  color: var(--motus-muted);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.submit {
+  height: 50px;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+
+@media (max-width: 859px) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .road {
+    padding: 28px 24px;
+  }
+
+  .road-brand {
+    margin-bottom: 0;
+  }
+
+  .tagline,
+  .points {
+    display: none;
+  }
+
+  .lane {
+    top: auto;
+    right: 0;
+    bottom: 10px;
+    left: 0;
+    width: auto;
+    height: 5px;
+    background: repeating-linear-gradient(
+      to right,
+      var(--motus-signal) 0,
+      var(--motus-signal) 30px,
+      transparent 30px,
+      transparent 60px
+    );
+    background-size: 60px 5px;
+    animation-name: drive-x;
+  }
+
+  @keyframes drive-x {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 60px 0;
+    }
+  }
+}

@@ -1,0 +1,119 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'dashboard.greeting' | translate: { name: firstName() } }}</h1>
+    <p class="page-subtitle">{{ 'dashboard.subtitle' | translate }}</p>
+  </div>
+  <button mat-stroked-button type="button" (click)="load()" [disabled]="loading()">
+    <mat-icon>refresh</mat-icon>
+    {{ 'dashboard.refresh' | translate }}
+  </button>
+</div>
+
+@if (loading() && !stats()) {
+  <app-loading-spinner [message]="'common.loading' | translate" />
+} @else if (failed() && !stats()) {
+  <div class="error-box">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ 'dashboard.loadError' | translate }}</p>
+    <button mat-stroked-button type="button" (click)="load()">{{ 'common.retry' | translate }}</button>
+  </div>
+} @else if (stats(); as data) {
+  <section class="overview">
+    <article class="fleet">
+      <h2 class="fleet-title">{{ 'dashboard.fleetStatus' | translate }}</h2>
+
+      <div class="fleet-total">
+        <span class="total-number">{{ data.totalVehicles }}</span>
+        <span class="total-label">{{ 'dashboard.totalVehicles' | translate }}</span>
+      </div>
+
+      <div class="segments" [class.empty]="data.totalVehicles === 0" role="presentation">
+        @for (item of fleetItems; track item.key) {
+          @if (data[item.key] > 0) {
+            <span class="segment" [class]="'segment tone-' + item.tone" [style.flex-grow]="data[item.key]"></span>
+          }
+        }
+      </div>
+
+      <ul class="legend">
+        @for (item of fleetItems; track item.key) {
+          <li>
+            <span class="swatch" [class]="'swatch tone-' + item.tone"></span>
+            <span class="legend-count">{{ data[item.key] }}</span>
+            <span class="legend-label">{{ item.label | translate }}</span>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <div class="attention">
+      @for (item of attentionItems; track item.key) {
+        <a class="alert" [routerLink]="item.route">
+          <mat-icon class="alert-icon">{{ item.icon }}</mat-icon>
+          <span class="alert-number">{{ data[item.key] }}</span>
+          <span class="alert-label">
+            {{ item.label | translate }}
+            @if (item.key === 'activeIncidents' && data.activeIncidents > 0) {
+              <small class="alert-sub">
+                {{ 'dashboard.openCount' | translate: { count: data.openIncidents } }}
+              </small>
+            }
+            @if (item.key === 'activeIncidents' && data.resolvedIncidents > 0) {
+              <small class="alert-sub">
+                {{ 'dashboard.resolvedCount' | translate: { count: data.resolvedIncidents } }}
+              </small>
+            }
+          </span>
+          <span class="alert-cta">
+            {{ item.cta | translate }}
+            <mat-icon>arrow_forward</mat-icon>
+          </span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="needs">
+    <h2 class="needs-title">{{ 'attention.title' | translate }}</h2>
+    <p class="needs-subtitle">{{ 'attention.subtitle' | translate }}</p>
+
+    @if (attention().length === 0) {
+      <p class="all-clear">
+        <mat-icon>check_circle</mat-icon>
+        {{ 'attention.none' | translate }}
+      </p>
+    } @else {
+      <ul class="needs-list">
+        @for (item of attention(); track item.insight.vehicle.id) {
+          <li class="needs-row">
+            <a class="plate-link" [routerLink]="['/vehicles', item.insight.vehicle.id]">
+              <span class="plate">{{ item.insight.vehicle.plate }}</span>
+            </a>
+            <span class="needs-vehicle">
+              {{ item.insight.vehicle.brand }} {{ item.insight.vehicle.model }}
+            </span>
+            <span class="needs-reasons">
+              @if (item.incidents > 0) {
+                <span>{{ 'attention.reasonIncidents' | translate: { count: item.incidents } }}</span>
+              }
+            </span>
+            <span class="needs-actions">
+              <a mat-button [routerLink]="['/vehicles', item.insight.vehicle.id]">
+                {{ 'links.viewVehicle' | translate }}
+              </a>
+              @if (canManage()) {
+                <a
+                  mat-flat-button
+                  routerLink="/maintenance/new"
+                  [queryParams]="item.maintenanceParams"
+                >
+                  {{ 'links.giveMaintenance' | translate }}
+                </a>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
