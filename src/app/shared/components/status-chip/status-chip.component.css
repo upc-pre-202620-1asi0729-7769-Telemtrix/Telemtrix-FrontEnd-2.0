@@ -1,0 +1,34 @@
+:host {
+  display: inline-flex;
+}
+
+.status-chip {
+  font-weight: 600;
+  pointer-events: none;
+  --mat-chip-label-text-size: 0.78rem;
+}
+
+.tone-green {
+  --mat-chip-elevated-container-color: #e3f4e6;
+  --mat-chip-label-text-color: #1b5e20;
+}
+
+.tone-orange {
+  --mat-chip-elevated-container-color: #fff0d9;
+  --mat-chip-label-text-color: #b45309;
+}
+
+.tone-red {
+  --mat-chip-elevated-container-color: #fde4e4;
+  --mat-chip-label-text-color: #b71c1c;
+}
+
+.tone-gray {
+  --mat-chip-elevated-container-color: #eceff1;
+  --mat-chip-label-text-color: #455a64;
+}
+
+.tone-blue {
+  --mat-chip-elevated-container-color: #e1effe;
+  --mat-chip-label-text-color: #0d47a1;
+}

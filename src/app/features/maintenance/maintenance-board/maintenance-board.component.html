@@ -1,0 +1,90 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'menu.maintenance' | translate }}</h1>
+    <p class="page-subtitle">{{ 'maintenance.subtitle' | translate }}</p>
+  </div>
+  @if (canManage()) {
+    <a mat-flat-button routerLink="/maintenance/new">
+      <mat-icon>add</mat-icon>
+      {{ 'maintenance.new' | translate }}
+    </a>
+  }
+</div>
+
+@if (loading()) {
+  <app-loading-spinner [message]="'common.loading' | translate" />
+} @else {
+  <section class="board">
+    @for (column of columns; track column.status) {
+      <div class="column" [class]="'column col-' + column.status">
+        <header class="column-header">
+          <mat-icon>{{ column.icon }}</mat-icon>
+          <h2>{{ 'status.' + column.status | translate }}</h2>
+          <span class="count">{{ grouped()[column.status].length }}</span>
+        </header>
+
+        <div class="cards">
+          @for (order of grouped()[column.status]; track order.id) {
+            <mat-card appearance="outlined" class="order-card">
+              <mat-card-content>
+                <div class="card-top">
+                  <a class="plate-link" [routerLink]="['/vehicles', order.vehicleId]">
+                    <span class="plate">{{ plateOf(order.vehicleId) }}</span>
+                  </a>
+                  <app-status-chip [status]="order.type" />
+                </div>
+
+                <p class="description">{{ order.description }}</p>
+
+                @if (pendingIncidents(order); as pending) {
+                  <a class="related" routerLink="/incidents">
+                    <strong class="related-label">
+                      {{ (order.status === MaintenanceStatus.COMPLETED ? 'links.toResolve' : 'links.handles') | translate }}
+                    </strong>
+                    <span>
+                      <mat-icon>report_problem</mat-icon>
+                      {{ 'links.incidentsCount' | translate: { count: pending } }}
+                    </span>
+                  </a>
+                }
+
+                <dl class="meta">
+                  <div>
+                    <dt>{{ 'maintenance.scheduledDate' | translate }}</dt>
+                    <dd>{{ order.scheduledDate | date: 'dd/MM/yyyy' }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'maintenance.cost' | translate }}</dt>
+                    <dd>{{ order.cost | number: '1.2-2' }}</dd>
+                  </div>
+                </dl>
+              </mat-card-content>
+
+              @if (canManage()) {
+                @if (nextStatus(order); as next) {
+                  <mat-card-actions align="end">
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      (click)="advance(order)"
+                      [disabled]="updatingId() !== null"
+                    >
+                      @if (updatingId() === order.id) {
+                        <mat-spinner diameter="18" />
+                      } @else {
+                        <span>{{ 'maintenance.moveTo' | translate: { status: ('status.' + next | translate) } }}</span>
+                        <mat-icon>arrow_forward</mat-icon>
+                      }
+                    </button>
+                  </mat-card-actions>
+                }
+              }
+            </mat-card>
+          } @empty {
+            <p class="empty">{{ 'maintenance.emptyColumn' | translate }}</p>
+          }
+        </div>
+      </div>
+    }
+  </section>
+}

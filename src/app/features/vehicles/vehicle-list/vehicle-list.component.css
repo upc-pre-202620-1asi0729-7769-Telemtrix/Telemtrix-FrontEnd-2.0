@@ -1,0 +1,27 @@
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.numeric {
+  text-align: right;
+}
+
+.actions {
+  width: 160px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.delete {
+  color: #c62828;
+}
+
+.attention-icon {
+  margin-left: 8px;
+  color: #c27800;
+  vertical-align: middle;
+}

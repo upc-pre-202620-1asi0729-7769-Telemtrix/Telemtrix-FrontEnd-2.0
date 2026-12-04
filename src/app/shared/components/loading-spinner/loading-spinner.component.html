@@ -1,0 +1,6 @@
+<div class="loading" role="status" aria-live="polite">
+  <mat-spinner [diameter]="diameter()" />
+  @if (message(); as text) {
+    <p class="message">{{ text }}</p>
+  }
+</div>

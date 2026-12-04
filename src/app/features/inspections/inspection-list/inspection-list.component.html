@@ -1,0 +1,98 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'menu.inspections' | translate }}</h1>
+    <p class="page-subtitle">{{ 'inspections.subtitle' | translate }}</p>
+  </div>
+  <a mat-flat-button routerLink="/inspections/new">
+    <mat-icon>add</mat-icon>
+    {{ 'inspections.new' | translate }}
+  </a>
+</div>
+
+@if (!loading() && inspections().length > 0) {
+  <div class="filters">
+    <app-segmented-filter [options]="options()" [(selected)]="filter" />
+  </div>
+}
+
+<mat-card appearance="outlined">
+  @if (loading()) {
+    <app-loading-spinner [message]="'common.loading' | translate" />
+  } @else if (inspections().length === 0) {
+    <app-empty-state
+      icon="fact_check"
+      [message]="'inspections.empty' | translate"
+      [actionLabel]="'inspections.new' | translate"
+      (action)="goToNew()"
+    />
+  } @else if (visible().length === 0) {
+    <app-empty-state icon="task_alt" [message]="'inspections.noneFailed' | translate" />
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="visible()">
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef>{{ 'inspections.vehicle' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection">
+            <a class="plate-link" [routerLink]="['/vehicles', inspection.vehicleId]">
+              <span class="plate">{{ plateOf(inspection.vehicleId) }}</span>
+            </a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="inspector">
+          <th mat-header-cell *matHeaderCellDef>{{ 'inspections.inspector' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection">#{{ inspection.inspectorId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>{{ 'inspections.date' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection" class="date">
+            {{ inspection.date | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="result">
+          <th mat-header-cell *matHeaderCellDef>{{ 'inspections.result' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection">
+            <app-status-chip [status]="resultOf(inspection)" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="observations">
+          <th mat-header-cell *matHeaderCellDef>{{ 'inspections.observations' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection" class="observations">
+            {{ inspection.observations || '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions">{{ 'common.actions' | translate }}</th>
+          <td mat-cell *matCellDef="let inspection" class="actions">
+            <a
+              mat-icon-button
+              [routerLink]="['/vehicles', inspection.vehicleId]"
+              [matTooltip]="'links.viewVehicle' | translate"
+              [attr.aria-label]="'links.viewVehicle' | translate"
+            >
+              <mat-icon>directions_car</mat-icon>
+            </a>
+            @if (canManage() && inspection.hasFailures) {
+              <a
+                mat-icon-button
+                routerLink="/maintenance/new"
+                [queryParams]="maintenanceParams().get(inspection.id)"
+                [matTooltip]="'links.giveMaintenance' | translate"
+                [attr.aria-label]="'links.giveMaintenance' | translate"
+              >
+                <mat-icon>build</mat-icon>
+              </a>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</mat-card>

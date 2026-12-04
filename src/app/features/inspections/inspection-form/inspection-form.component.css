@@ -1,0 +1,71 @@
+.form-card {
+  max-width: 760px;
+  padding: 16px 8px 0;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.section-title {
+  margin: 8px 0 12px;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.item-name {
+  flex: 1 1 auto;
+}
+
+.item-status {
+  flex: 0 0 140px;
+  width: 140px;
+}
+
+.remove {
+  margin-top: 6px;
+  color: #c62828;
+}
+
+.array-error {
+  margin: 0 0 8px;
+  color: var(--mat-sys-error, #b3261e);
+  font-size: 0.85rem;
+}
+
+.add-row {
+  margin-bottom: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+@media (max-width: 599px) {
+  .item-row {
+    flex-wrap: wrap;
+  }
+
+  .item-name {
+    flex: 1 1 100%;
+  }
+
+  .item-status {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}

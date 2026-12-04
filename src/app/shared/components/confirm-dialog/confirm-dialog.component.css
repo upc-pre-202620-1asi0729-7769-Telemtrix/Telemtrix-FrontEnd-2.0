@@ -1,0 +1,9 @@
+.message {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.destructive {
+  --mat-button-filled-container-color: #c62828;
+  --mat-button-filled-label-text-color: #fff;
+}

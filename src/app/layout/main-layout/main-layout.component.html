@@ -1,0 +1,81 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="sidenav"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+  >
+    <div class="brand">
+      <span class="brand-mark"><mat-icon>local_shipping</mat-icon></span>
+      <span class="brand-text">
+        <span class="brand-name">{{ 'app.title' | translate }}</span>
+        <span class="brand-sub">Telemtrix</span>
+      </span>
+    </div>
+
+    <nav class="nav" [attr.aria-label]="'toolbar.menu' | translate">
+      @for (item of items(); track item.route) {
+        <a
+          class="nav-item"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          (click)="onNavigate(drawer)"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label | translate }}</span>
+        </a>
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main">
+    <header class="topbar">
+      <button
+        mat-icon-button
+        type="button"
+        (click)="drawer.toggle()"
+        [attr.aria-label]="'toolbar.menu' | translate"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <span class="spacer"></span>
+
+      <div class="lang" role="group" [attr.aria-label]="'toolbar.language' | translate">
+        @for (language of languageService.supported; track language) {
+          <button
+            type="button"
+            class="lang-btn"
+            [class.active]="language === languageService.current()"
+            [attr.aria-pressed]="language === languageService.current()"
+            [attr.title]="'language.' + language | translate"
+            (click)="changeLanguage(language)"
+          >
+            {{ language }}
+          </button>
+        }
+      </div>
+
+      @if (user(); as currentUser) {
+        <button type="button" class="user-btn" [matMenuTriggerFor]="userMenu">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="user-text">
+            <span class="user-name">{{ currentUser.name }}</span>
+            <span class="user-role">{{ 'role.' + currentUser.role | translate }}</span>
+          </span>
+          <mat-icon class="chevron">expand_more</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <button mat-menu-item type="button" (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>{{ 'toolbar.logout' | translate }}</span>
+          </button>
+        </mat-menu>
+      }
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

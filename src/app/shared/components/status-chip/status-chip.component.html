@@ -1,0 +1,7 @@
+<mat-chip class="status-chip" [class]="'status-chip tone-' + tone()" [disableRipple]="true">
+  @if (known()) {
+    {{ labelKey() | translate }}
+  } @else {
+    {{ status() }}
+  }
+</mat-chip>

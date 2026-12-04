@@ -1,0 +1,61 @@
+.filters {
+  margin-bottom: 14px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.observations {
+  min-width: 180px;
+  max-width: 340px;
+  padding-block: 8px;
+}
+
+.follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.follow mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.follow.resolved { color: #1b5e20; }
+.follow.progress { color: #0d47a1; }
+.follow.open { color: #b45309; }
+
+.muted {
+  color: var(--motus-muted);
+}
+
+.actions {
+  width: 110px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Resolved failures are history: still readable, visually quieter */
+.resolved-row td {
+  color: var(--motus-muted);
+}
+
+.resolved-row .plate {
+  background: #ece8d6;
+  border-color: #b8b49f;
+  color: #6b6858;
+}

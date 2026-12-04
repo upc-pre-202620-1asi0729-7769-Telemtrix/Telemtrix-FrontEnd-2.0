@@ -1,0 +1,120 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'menu.vehicles' | translate }}</h1>
+    <p class="page-subtitle">{{ 'vehicles.subtitle' | translate }}</p>
+  </div>
+  @if (canManage()) {
+    <a mat-flat-button routerLink="/vehicles/new">
+      <mat-icon>add</mat-icon>
+      {{ 'vehicles.new' | translate }}
+    </a>
+  }
+</div>
+
+<mat-card appearance="outlined">
+  @if (loading()) {
+    <app-loading-spinner [message]="'common.loading' | translate" />
+  } @else if (vehicles().length === 0) {
+    <app-empty-state
+      icon="directions_car"
+      [message]="'vehicles.empty' | translate"
+      [actionLabel]="canManage() ? ('vehicles.new' | translate) : null"
+      (action)="goToNew()"
+    />
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="pageItems()">
+        <ng-container matColumnDef="plate">
+          <th mat-header-cell *matHeaderCellDef>{{ 'vehicles.plate' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle">
+            <a class="plate-link" [routerLink]="['/vehicles', vehicle.id]">
+              <span class="plate">{{ vehicle.plate }}</span>
+            </a>
+            @if (attention().has(vehicle.id)) {
+              <mat-icon class="attention-icon" [matTooltip]="'attention.flag' | translate">warning_amber</mat-icon>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="brand">
+          <th mat-header-cell *matHeaderCellDef>{{ 'vehicles.brand' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle">{{ vehicle.brand }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="model">
+          <th mat-header-cell *matHeaderCellDef>{{ 'vehicles.model' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle">{{ vehicle.model }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="year">
+          <th mat-header-cell *matHeaderCellDef>{{ 'vehicles.year' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle">{{ vehicle.year }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="odometer">
+          <th mat-header-cell *matHeaderCellDef class="numeric">{{ 'vehicles.odometer' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle" class="numeric">{{ vehicle.odometer | number }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'vehicles.status' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle"><app-status-chip [status]="vehicle.status" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions">{{ 'common.actions' | translate }}</th>
+          <td mat-cell *matCellDef="let vehicle" class="actions">
+            <a
+              mat-icon-button
+              [routerLink]="['/vehicles', vehicle.id, 'edit']"
+              [matTooltip]="'common.edit' | translate"
+              [attr.aria-label]="'common.edit' | translate"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button
+              mat-icon-button
+              type="button"
+              [matMenuTriggerFor]="statusMenu"
+              [matTooltip]="'vehicles.changeStatus' | translate"
+              [attr.aria-label]="'vehicles.changeStatus' | translate"
+            >
+              <mat-icon>swap_horiz</mat-icon>
+            </button>
+            <mat-menu #statusMenu="matMenu">
+              @for (status of allStatuses; track status) {
+                @if (status !== vehicle.status) {
+                  <button mat-menu-item type="button" (click)="changeStatus(vehicle, status)">
+                    {{ 'status.' + status | translate }}
+                  </button>
+                }
+              }
+            </mat-menu>
+            <button
+              mat-icon-button
+              type="button"
+              class="delete"
+              (click)="remove(vehicle)"
+              [matTooltip]="'common.delete' | translate"
+              [attr.aria-label]="'common.delete' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="vehicles().length"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="onPage($event)"
+      showFirstLastButtons
+    />
+  }
+</mat-card>

@@ -1,0 +1,93 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'users.newTitle' | translate }}</h1>
+    <p class="page-subtitle">{{ 'users.newSubtitle' | translate }}</p>
+  </div>
+</div>
+
+<mat-card appearance="outlined" class="form-card">
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'users.name' | translate }}</mat-label>
+        <input matInput formControlName="name" maxlength="120" autocomplete="off" />
+        <mat-error>{{ errorOf('name') }}</mat-error>
+      </mat-form-field>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.email' | translate }}</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            maxlength="150"
+            autocomplete="off"
+            inputmode="email"
+          />
+          <mat-error>{{ errorOf('email') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.password' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            autocomplete="new-password"
+            [type]="hidePassword() ? 'password' : 'text'"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="'auth.togglePassword' | translate"
+            [attr.aria-pressed]="!hidePassword()"
+          >
+            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          <mat-hint>{{ 'users.passwordHint' | translate }}</mat-hint>
+          <mat-error>{{ errorOf('password') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'users.role' | translate }}</mat-label>
+          <mat-select formControlName="role">
+            @for (option of roles; track option) {
+              <mat-option [value]="option">{{ 'role.' + option | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (role() === Role.DRIVER) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'users.licenseNumber' | translate }}</mat-label>
+            <input matInput formControlName="licenseNumber" maxlength="30" autocomplete="off" />
+            <mat-hint>{{ 'users.licenseHint' | translate }}</mat-hint>
+            <mat-error>{{ errorOf('licenseNumber') }}</mat-error>
+          </mat-form-field>
+        } @else {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'users.employeeCode' | translate }}</mat-label>
+            <input matInput formControlName="employeeCode" maxlength="30" autocomplete="off" />
+            <mat-hint>{{ 'users.employeeHint' | translate }}</mat-hint>
+            <mat-error>{{ errorOf('employeeCode') }}</mat-error>
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="actions">
+        <a mat-button routerLink="/users">{{ 'common.cancel' | translate }}</a>
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          @if (saving()) {
+            <mat-spinner diameter="20" />
+          } @else {
+            {{ 'users.submit' | translate }}
+          }
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,42 @@
+.segments {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--motus-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--motus-muted);
+  font: 600 0.9rem var(--motus-font);
+  cursor: pointer;
+}
+
+.segment:hover {
+  color: var(--motus-ink);
+}
+
+.segment.active {
+  background: var(--motus-road);
+  color: #fff;
+}
+
+.count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.segment.active .count {
+  background: rgba(255, 255, 255, 0.22);
+}

@@ -1,0 +1,31 @@
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--motus-road);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.person-name {
+  font-weight: 600;
+}

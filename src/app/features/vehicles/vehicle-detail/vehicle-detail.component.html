@@ -1,0 +1,183 @@
+@if (loading() || !insight()) {
+  <app-loading-spinner [message]="'common.loading' | translate" />
+} @else if (insight(); as data) {
+  <a mat-button class="back" routerLink="/vehicles">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'detail.back' | translate }}
+  </a>
+
+  <header class="hero">
+    <div class="identity">
+      <span class="plate big">{{ data.vehicle.plate }}</span>
+      <div class="identity-text">
+        <h1 class="model">{{ data.vehicle.brand }} {{ data.vehicle.model }}</h1>
+        <p class="facts">
+          {{ data.vehicle.year }} · {{ data.vehicle.odometer | number }} km
+        </p>
+      </div>
+      <app-status-chip [status]="data.vehicle.status" />
+    </div>
+
+    <div class="actions">
+      <a
+        mat-stroked-button
+        routerLink="/incidents/new"
+        [queryParams]="{ vehicleId: data.vehicle.id }"
+      >
+        <mat-icon>report_problem</mat-icon>
+        {{ 'links.reportIncident' | translate }}
+      </a>
+      <a
+        mat-stroked-button
+        routerLink="/inspections/new"
+        [queryParams]="{ vehicleId: data.vehicle.id }"
+      >
+        <mat-icon>fact_check</mat-icon>
+        {{ 'links.registerInspection' | translate }}
+      </a>
+      @if (canManage()) {
+        <a
+          mat-stroked-button
+          routerLink="/maintenance/new"
+          [queryParams]="{ vehicleId: data.vehicle.id }"
+        >
+          <mat-icon>build</mat-icon>
+          {{ 'links.scheduleMaintenance' | translate }}
+        </a>
+        <a mat-stroked-button [routerLink]="['/vehicles', data.vehicle.id, 'edit']">
+          <mat-icon>edit</mat-icon>
+          {{ 'common.edit' | translate }}
+        </a>
+      }
+    </div>
+  </header>
+
+  @if (data.needsAttention) {
+    <section class="callout" role="status">
+      <mat-icon>warning_amber</mat-icon>
+      <div class="callout-text">
+        <strong>{{ 'detail.attentionTitle' | translate }}</strong>
+        <span>{{ 'detail.attentionText' | translate }}</span>
+        <ul class="reasons">
+          <li>{{ 'attention.reasonIncidents' | translate: { count: data.openIncidents.length } }}</li>
+        </ul>
+      </div>
+      @if (canManage()) {
+        <a mat-flat-button routerLink="/maintenance/new" [queryParams]="maintenanceParams()">
+          {{ 'links.giveMaintenance' | translate }}
+        </a>
+      }
+    </section>
+  }
+
+  <div class="layout">
+    <section class="history">
+      <h2 class="section-title">{{ 'detail.timeline' | translate }}</h2>
+
+      @if (timeline().length === 0) {
+        <p class="empty">{{ 'detail.timelineEmpty' | translate }}</p>
+      } @else {
+        <ol class="timeline">
+          @for (event of timeline(); track event.key) {
+            <li class="event" [class]="'event kind-' + event.kind" [class.resolved]="isResolved(event)">
+              <span class="dot"><mat-icon>{{ event.icon }}</mat-icon></span>
+              <div class="event-body">
+                <div class="event-head">
+                  <span class="event-kind">{{ 'detail.event.' + event.kind | translate }}</span>
+                  <span class="event-date">{{ event.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+
+                @if (event.incidentStatus; as incidentStatus) {
+                  <p class="event-state" [class]="'event-state ' + incidentStatus">
+                    @switch (incidentStatus) {
+                      @case (IncidentStatus.RESOLVED) {
+                        <mat-icon>check_circle</mat-icon>{{ 'links.followResolved' | translate }}
+                      }
+                      @case (IncidentStatus.IN_MAINTENANCE) {
+                        <mat-icon>build</mat-icon>{{ 'links.followInMaintenance' | translate }}
+                      }
+                      @default {
+                        <mat-icon>warning_amber</mat-icon>{{ 'links.followOpen' | translate }}
+                      }
+                    }
+                  </p>
+                }
+
+                @switch (event.kind) {
+                  @case ('incident') {
+                    @if (event.incident; as incident) {
+                      <div class="event-line">
+                        <app-status-chip [status]="incident.severity" />
+                      </div>
+                      <p class="event-text">{{ incident.description }}</p>
+                    }
+                  }
+                  @case ('inspection') {
+                    @if (event.inspection; as inspection) {
+                      <div class="event-line">
+                        <app-status-chip [status]="resultOf(inspection)" />
+                      </div>
+                      @if (inspection.hasFailures) {
+                        <p class="event-text">
+                          {{ 'detail.failedItems' | translate }}: {{ failedItems(inspection) }}
+                        </p>
+                      }
+                      @if (inspection.observations) {
+                        <p class="event-text muted">{{ inspection.observations }}</p>
+                      }
+                    }
+                  }
+                  @case ('maintenance') {
+                    @if (event.order; as order) {
+                      <div class="event-line">
+                        <app-status-chip [status]="order.type" />
+                        <app-status-chip [status]="order.status" />
+                      </div>
+                      <p class="event-text">{{ order.description }}</p>
+                      <p class="event-text muted">{{ 'maintenance.cost' | translate }}: {{ order.cost | number: '1.2-2' }}</p>
+                    }
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <aside class="side">
+      <div class="summary">
+        <div class="summary-item">
+          <span class="summary-number">{{ data.activeIncidents.length }}</span>
+          <span class="summary-label">{{ 'detail.summaryIncidents' | translate }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-number">{{ data.failedInspections.length }}</span>
+          <span class="summary-label">{{ 'detail.summaryInspections' | translate }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-number">{{ data.openOrders }}</span>
+          <span class="summary-label">{{ 'detail.summaryOrders' | translate }}</span>
+        </div>
+      </div>
+
+      <section class="live">
+        <h2 class="section-title">{{ 'detail.telemetryTitle' | translate }}</h2>
+        @if (telemetry(); as reading) {
+          <dl class="readings">
+            <div><dt>{{ 'telemetry.speed' | translate }}</dt><dd>{{ reading.speed | number: '1.0-1' }}</dd></div>
+            <div><dt>{{ 'telemetry.fuelLevel' | translate }}</dt><dd>{{ reading.fuelLevel | number: '1.0-1' }}</dd></div>
+            <div><dt>{{ 'telemetry.engineTemperature' | translate }}</dt><dd>{{ reading.engineTemperature | number: '1.0-1' }}</dd></div>
+          </dl>
+          <p class="muted small">{{ reading.timestamp | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+        } @else {
+          <p class="empty">{{ 'detail.telemetryEmpty' | translate }}</p>
+        }
+        <a mat-button routerLink="/telemetry" [queryParams]="{ vehicleId: data.vehicle.id }">
+          <mat-icon>sensors</mat-icon>
+          {{ 'links.viewLive' | translate }}
+        </a>
+      </section>
+    </aside>
+  </div>
+}
